@@ -1,0 +1,68 @@
+{% extends "employer/base_employer.html" %}
+{% block title %}Interviews — Employer{% endblock %}
+{% block employer_content %}
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-3xl font-extrabold text-charcoal">Interviews</h1>
+    <p class="text-soft-grey text-sm mt-1">Manage your upcoming candidate conversations.</p>
+  </div>
+</div>
+
+<div class="flex flex-wrap gap-2 mb-8">
+  <a href="{% url 'employer_interviews' %}" class="px-4 py-2 rounded-xl text-sm font-bold transition-all {% if not status_filter %}bg-charcoal text-ivory shadow-md{% else %}bg-white border border-artisan-border text-soft-grey hover:border-terracotta hover:text-terracotta{% endif %}">All</a>
+  <a href="?status=Scheduled" class="px-4 py-2 rounded-xl text-sm font-bold transition-all {% if status_filter == 'Scheduled' %}bg-charcoal text-ivory shadow-md{% else %}bg-white border border-artisan-border text-soft-grey hover:border-terracotta hover:text-terracotta{% endif %}">Scheduled</a>
+  <a href="?status=Completed" class="px-4 py-2 rounded-xl text-sm font-bold transition-all {% if status_filter == 'Completed' %}bg-charcoal text-ivory shadow-md{% else %}bg-white border border-artisan-border text-soft-grey hover:border-terracotta hover:text-terracotta{% endif %}">Completed</a>
+  <a href="?status=Cancelled" class="px-4 py-2 rounded-xl text-sm font-bold transition-all {% if status_filter == 'Cancelled' %}bg-charcoal text-ivory shadow-md{% else %}bg-white border border-artisan-border text-soft-grey hover:border-terracotta hover:text-terracotta{% endif %}">Cancelled</a>
+</div>
+
+<div class="bg-white rounded-2xl border border-artisan-border overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-ivory text-[10px] uppercase tracking-widest text-soft-grey border-b border-artisan-border">
+        <tr>
+          <th class="px-6 py-4">Candidate</th>
+          <th class="px-6 py-4">Job</th>
+          <th class="px-6 py-4">Type</th>
+          <th class="px-6 py-4">When</th>
+          <th class="px-6 py-4">Status</th>
+          <th class="px-6 py-4"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-artisan-border">
+        {% for iv in interviews %}
+        <tr class="hover:bg-ivory/50 transition-colors">
+          <td class="px-6 py-4">
+            <span class="font-bold text-charcoal">{{ iv.application.user.username }}</span>
+          </td>
+          <td class="px-6 py-4 text-soft-grey">{{ iv.application.job.title }}</td>
+          <td class="px-6 py-4">
+            <span class="px-2 py-1 bg-terracotta/10 text-terracotta rounded-lg text-[10px] font-bold">{{ iv.interview_type }}</span>
+          </td>
+          <td class="px-6 py-4 text-soft-grey">{{ iv.scheduled_time|date:"M d, Y H:i" }}</td>
+          <td class="px-6 py-4">
+            <span class="text-[10px] font-black uppercase tracking-wider
+              {% if iv.status == 'Scheduled' %}text-terracotta
+              {% elif iv.status == 'Completed' %}text-emerald-600
+              {% else %}text-soft-grey{% endif %}">
+              {{ iv.status }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right">
+            <div class="flex items-center justify-end gap-3">
+              <a href="{% url 'employer_candidate_detail' iv.application.id %}" class="text-terracotta font-bold text-xs hover:underline">Review</a>
+              {% if iv.meeting_link %}
+              <a href="{{ iv.meeting_link }}" target="_blank" class="px-3 py-1.5 bg-charcoal text-ivory rounded-lg text-xs font-bold hover:bg-terracotta transition-all">Join</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="px-6 py-12 text-center text-soft-grey italic">No interviews found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

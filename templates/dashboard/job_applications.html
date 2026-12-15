@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Applications - {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="py-16">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-2">Management Portal</p>
+        <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">{{ job.title }}</h1>
+        <p class="text-slate-500 font-bold text-lg">{{ job.company }} · <span class="text-slate-400">{{ job.location }}</span></p>
+      </div>
+      <div class="px-6 py-3 bg-white rounded-2xl border border-slate-100 shadow-sm">
+        <span class="text-2xl font-black text-slate-900">{{ applications|length }}</span>
+        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Submissions</span>
+      </div>
+    </div>
+
+    {% if applications %}
+    <div class="bg-white rounded-[40px] shadow-2xl shadow-indigo-200/50 border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-100">
+              <th class="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Candidate</th>
+              <th class="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Match</th>
+              <th class="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Stage</th>
+              <th class="px-6 py-5 text-right text-[10px] font-black uppercase tracking-widest text-slate-400">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            {% for app in applications %}
+            <tr class="hover:bg-slate-50/50 transition-colors">
+              <td class="px-6 py-5">
+                <p class="font-bold text-slate-900">{{ app.user.username }}</p>
+                <p class="text-xs text-slate-400">{{ app.qualification|default:"—" }} · {{ app.applied_at|date:"M d, Y" }}</p>
+              </td>
+              <td class="px-6 py-5">
+                {% if app.match_score %}
+                <span class="inline-flex px-3 py-1 rounded-lg text-sm font-black
+                  {% if app.match_score.overall_score >= 75 %}bg-emerald-50 text-emerald-700
+                  {% elif app.match_score.overall_score >= 50 %}bg-amber-50 text-amber-700
+                  {% else %}bg-slate-100 text-slate-600{% endif %}">
+                  {{ app.match_score.overall_score|floatformat:0 }}%
+                </span>
+                {% else %}
+                <span class="text-xs text-slate-400">Pending</span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-5">
+                <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">{{ app.status }}</span>
+              </td>
+              <td class="px-6 py-5 text-right">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <a href="{% url 'application_timeline' app.id %}" class="text-xs px-3 py-1.5 bg-slate-100 rounded-lg hover:bg-slate-200">Timeline</a>
+                  <a href="{% url 'schedule_interview' app.id %}" class="text-xs px-3 py-1.5 bg-violet-100 text-violet-700 rounded-lg hover:bg-violet-200">Interview</a>
+                  {% if app.resume %}
+                  <a href="{{ app.resume.url }}" class="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg" download>Resume</a>
+                  {% endif %}
+                  <form method="post" class="inline-flex items-center gap-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="application_id" value="{{ app.id }}">
+                    <select name="status" onchange="this.form.submit()" class="text-[10px] font-bold uppercase bg-indigo-600 text-white rounded-lg px-2 py-1.5">
+                      {% for status in app.allowed_status_list %}
+                      <option value="{{ status }}" {% if app.status == status %}selected{% endif %}>{{ status }}</option>
+                      {% endfor %}
+                    </select>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="py-24 bg-white rounded-[40px] border text-center">
+      <h3 class="text-2xl font-bold text-slate-900 mb-2">Awaiting Candidates</h3>
+      <p class="text-slate-500">New applicants will appear here ranked by AI match score.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

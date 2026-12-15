@@ -1,0 +1,47 @@
+{% if jobs %}
+<section class="mb-10">
+  <h2 class="text-lg font-black text-charcoal mb-4">{{ title }} <span class="text-terracotta font-black">({{ jobs|length }})</span></h2>
+  <div class="bg-white rounded-2xl border border-artisan-border overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-ivory text-soft-grey uppercase text-[10px] font-black tracking-widest border-b border-artisan-border">
+          <tr>
+            <th class="px-6 py-4">Job Listing</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Applicants</th>
+            <th class="px-6 py-4">Posted</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-artisan-border">
+          {% for job in jobs %}
+          <tr class="hover:bg-ivory/50 transition-colors">
+            <td class="px-6 py-4">
+              <a href="{% url 'employer_job_detail' job.id %}" class="font-black text-charcoal hover:text-terracotta transition-colors">{{ job.title }}</a>
+              <p class="text-xs text-soft-grey mt-0.5">{{ job.location }}</p>
+            </td>
+            <td class="px-6 py-4">
+              {% if job.status == 'Open' %}
+              <span class="inline-flex text-[10px] font-black tracking-widest uppercase bg-terracotta/10 text-terracotta px-2 py-1 rounded-lg">Open</span>
+              {% else %}
+              <span class="inline-flex text-[10px] font-black tracking-widest uppercase bg-ivory text-soft-grey px-2 py-1 rounded-lg border border-artisan-border">{{ job.status }}</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-4">
+              <span class="font-black text-charcoal">{{ job.app_count }}</span>
+            </td>
+            <td class="px-6 py-4 text-soft-grey">{{ job.posted_at|date:"M d, Y" }}</td>
+            <td class="px-6 py-4 text-right">
+              <div class="flex items-center justify-end gap-3">
+                <a href="{% url 'employer_applications' %}?job={{ job.id }}" class="px-3 py-1.5 bg-charcoal text-ivory rounded-lg text-xs font-bold hover:bg-terracotta transition-all">Applicants</a>
+                <a href="{% url 'employer_job_edit' job.id %}" class="text-soft-grey hover:text-terracotta font-bold text-xs transition-colors">Edit</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}

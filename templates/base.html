@@ -1,0 +1,28 @@
+{# LEGACY base.html — kept for backward compatibility during migration. #}
+{# New templates should extend candidate/base_candidate.html or employer/base_employer.html #}
+{% extends "shared/base.html" %}
+
+{% block extra_head %}
+<style>
+    .hero-gradient { background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 50%, #f0f9ff 100%); }
+    .dark .hero-gradient { background: linear-gradient(135deg, #1e293b 0%, #312e81 50%, #1e3a5f 100%); }
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); }
+    .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; animation: float 8s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, -30px); } }
+    .category-card { background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%); transition: all 0.3s ease; }
+    .dark .category-card { background: linear-gradient(145deg, #1e293b 0%, #334155 100%); }
+    .category-card:hover { background: linear-gradient(145deg, #6366f1 0%, #8b5cf6 100%); transform: translateY(-4px); }
+    .category-card:hover .industry-icon, .category-card:hover .industry-title { color: white; }
+    .job-card { transition: all 0.3s ease; }
+    .job-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.1); }
+    .dark .job-card { background-color: #1e293b; border-color: #334155; }
+    .dark .job-card:hover { box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.4); }
+    .company-logo { transition: all 0.3s ease; }
+</style>
+{% endblock %}
+
+{% block body %}
+{% block navbar %}{% include "includes/navbar.html" %}{% endblock %}
+{% block content %}{% endblock %}
+{% endblock %}

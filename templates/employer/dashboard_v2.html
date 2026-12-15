@@ -1,0 +1,189 @@
+{% extends "employer/base_employer.html" %}
+{% block title %}ATS Dashboard — {{ profile.company_name|default:"ARTISAN" }}{% endblock %}
+
+{% block employer_content %}
+<!-- Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+        <p class="text-[10px] font-bold text-terracotta uppercase tracking-widest mb-1">ATS Workspace</p>
+        <h1 class="text-3xl font-extrabold text-charcoal">Hiring Dashboard</h1>
+        <p class="text-soft-grey text-sm mt-1">{% now "l, F j" %} · {{ profile.company_name|default:"ARTISAN" }}</p>
+    </div>
+    <a href="{% url 'employer_job_create' %}" class="btn-artisan-primary inline-flex items-center gap-2 px-6 py-3 rounded-2xl shadow-xl">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+        Post New Job
+    </a>
+</div>
+
+<!-- KPI Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-2xl border border-artisan-border shadow-sm group hover:border-terracotta transition-all">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-[10px] font-black text-soft-grey uppercase tracking-widest">Open Positions</p>
+            <div class="w-8 h-8 bg-ivory rounded-lg flex items-center justify-center text-terracotta">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+        </div>
+        <p class="text-4xl font-black text-charcoal">{{ stats.open_jobs }}</p>
+        <p class="text-xs text-soft-grey mt-1">of {{ stats.total_jobs }} total</p>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-artisan-border shadow-sm group hover:border-terracotta transition-all">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-[10px] font-black text-soft-grey uppercase tracking-widest">Candidates</p>
+            <div class="w-8 h-8 bg-ivory rounded-lg flex items-center justify-center text-terracotta">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+        </div>
+        <p class="text-4xl font-black text-charcoal">{{ stats.total_applications }}</p>
+        <a href="{% url 'employer_applications' %}" class="text-xs text-terracotta font-bold mt-1 inline-block hover:underline">Review All →</a>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-artisan-border shadow-sm group hover:border-terracotta transition-all">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-[10px] font-black text-soft-grey uppercase tracking-widest">Interviews</p>
+            <div class="w-8 h-8 bg-ivory rounded-lg flex items-center justify-center text-terracotta">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+        </div>
+        <p class="text-4xl font-black text-charcoal">{{ stats.scheduled_interviews }}</p>
+        <a href="{% url 'employer_interviews' %}" class="text-xs text-terracotta font-bold mt-1 inline-block hover:underline">Schedule →</a>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-artisan-border shadow-sm group hover:border-terracotta transition-all">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-[10px] font-black text-soft-grey uppercase tracking-widest">Hire Rate</p>
+            <div class="w-8 h-8 bg-ivory rounded-lg flex items-center justify-center text-terracotta">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+        </div>
+        <p class="text-4xl font-black text-charcoal">{{ hire_rate|default:"—" }}</p>
+        <a href="{% url 'employer_analytics' %}" class="text-xs text-terracotta font-bold mt-1 inline-block hover:underline">Full Analytics →</a>
+    </div>
+</div>
+
+<!-- Pipeline Overview + Interviews -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
+
+    <!-- Hiring Pipeline (2/3 width) -->
+    <section class="xl:col-span-2 bg-white rounded-2xl border border-artisan-border p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="font-black text-charcoal text-lg">Hiring Pipeline</h2>
+            <a href="{% url 'employer_applications' %}" class="text-xs text-terracotta font-black uppercase tracking-widest hover:underline">View All Candidates</a>
+        </div>
+        {% if pipeline_counts %}
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-4">
+            {% for stage in pipeline_counts %}
+            <div class="text-center p-4 rounded-2xl bg-ivory group hover:bg-terracotta/5 transition-all">
+                <p class="text-3xl font-black text-charcoal">{{ stage.total }}</p>
+                <p class="text-[9px] font-black text-soft-grey uppercase mt-1 truncate group-hover:text-terracotta">{{ stage.status }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12 bg-ivory rounded-2xl">
+            <p class="text-soft-grey text-sm italic">No candidates in pipeline yet</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Upcoming Interviews (1/3 width) -->
+    <section class="bg-white rounded-2xl border border-artisan-border p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="font-black text-charcoal text-sm uppercase tracking-widest">Upcoming</h2>
+            <a href="{% url 'employer_interviews' %}" class="text-[10px] text-terracotta font-black hover:underline">ALL</a>
+        </div>
+        {% if upcoming_interviews %}
+        <div class="space-y-4">
+            {% for iv in upcoming_interviews %}
+            <div class="p-4 rounded-2xl bg-ivory border-l-4 border-terracotta group hover:shadow-md transition-all">
+                <p class="font-black text-charcoal text-sm group-hover:text-terracotta">{{ iv.application.user.username }}</p>
+                <p class="text-[11px] text-soft-grey mt-0.5 truncate">{{ iv.application.job.title }}</p>
+                <div class="flex items-center justify-between mt-3">
+                    <span class="text-[9px] font-black text-terracotta bg-white px-2 py-1 rounded-lg">{{ iv.interview_type|upper }}</span>
+                    <span class="text-[10px] font-bold text-soft-grey">{{ iv.scheduled_time|date:"M d, H:i" }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-10 bg-ivory rounded-2xl">
+            <p class="text-soft-grey text-sm italic">No interviews scheduled</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<!-- Recent Candidates + Active Jobs -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+
+    <!-- Recent Candidates -->
+    <section class="bg-white rounded-2xl border border-artisan-border overflow-hidden shadow-sm">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-artisan-border">
+            <h2 class="font-black text-charcoal text-sm uppercase tracking-widest">Recent Candidates</h2>
+            <a href="{% url 'employer_applications' %}" class="text-[10px] text-terracotta font-black hover:underline">VIEW ALL</a>
+        </div>
+        {% if recent_applications %}
+        <div class="divide-y divide-artisan-border">
+            {% for app in recent_applications %}
+            <a href="{% url 'employer_candidate_detail' app.id %}" class="flex items-center justify-between px-6 py-4 hover:bg-ivory transition-colors group">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-charcoal text-ivory rounded-xl flex items-center justify-center font-black text-sm group-hover:bg-terracotta transition-all">
+                        {{ app.user.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <p class="font-black text-charcoal text-sm">{{ app.user.username }}</p>
+                        <p class="text-[11px] text-soft-grey truncate w-40">{{ app.job.title }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    {% if app.match_score %}
+                    <div class="text-right">
+                        <span class="text-xs font-black text-terracotta">
+                            {{ app.match_score.overall_score|floatformat:0 }}%
+                        </span>
+                        <p class="text-[8px] text-soft-grey font-black uppercase">MATCH</p>
+                    </div>
+                    {% endif %}
+                    <span class="text-[9px] font-black uppercase px-2.5 py-1 rounded-lg bg-ivory text-terracotta group-hover:bg-white transition-all">
+                        {{ app.status }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="px-6 py-12 text-center bg-ivory/30">
+            <p class="text-soft-grey text-sm italic">No candidates yet. Post a job to start receiving applications.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Active Job Listings -->
+    <section class="bg-white rounded-2xl border border-artisan-border overflow-hidden shadow-sm">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-artisan-border">
+            <h2 class="font-black text-charcoal text-sm uppercase tracking-widest">Active Listings</h2>
+            <a href="{% url 'employer_jobs' %}" class="text-[10px] text-terracotta font-black hover:underline">MANAGE</a>
+        </div>
+        {% if active_jobs %}
+        <div class="divide-y divide-artisan-border">
+            {% for job in active_jobs %}
+            <div class="flex items-center justify-between px-6 py-4 hover:bg-ivory transition-colors group">
+                <div class="truncate pr-4">
+                    <a href="{% url 'employer_job_detail' job.id %}" class="font-black text-charcoal text-sm hover:text-terracotta transition-colors">{{ job.title }}</a>
+                    <p class="text-[11px] text-soft-grey mt-0.5">{{ job.location }} · {{ job.get_job_type_display }}</p>
+                </div>
+                <div class="flex items-center gap-4 text-right min-w-[80px]">
+                    <div>
+                        <span class="text-lg font-black text-charcoal group-hover:text-terracotta transition-all">{{ job.app_count }}</span>
+                        <p class="text-[8px] text-soft-grey font-black uppercase">APPLICANTS</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="px-6 py-12 text-center bg-ivory/30">
+            <a href="{% url 'employer_job_create' %}" class="text-terracotta font-black text-sm hover:underline">Post your first job →</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

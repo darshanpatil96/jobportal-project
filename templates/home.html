@@ -1,0 +1,499 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ARTISAN. - Discover Your Next Creative Role{% endblock %}
+
+{% block content %}
+
+<!-- Navbar -->
+<nav class="fixed w-full top-0 z-50 bg-[#FAF9F6]/90 backdrop-blur-lg border-b border-[#E7E1DA]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+            <a href="{% url 'home' %}" class="font-heading font-bold text-2xl text-[#171717]">
+                ARTISAN<span class="text-[#C76B45]">.</span>
+            </a>
+
+            <div class="hidden lg:flex items-center space-x-10">
+                <a href="{% url 'job_list' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm tracking-wide uppercase">Find Jobs</a>
+                <a href="#categories" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm tracking-wide uppercase">Categories</a>
+                <a href="#companies" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm tracking-wide uppercase">Companies</a>
+            </div>
+
+            <div class="hidden lg:flex items-center space-x-6">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'saved_jobs' %}" class="text-[#77736F] hover:text-[#171717] transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                    </a>
+                    {% if user.userprofile.role == 'employer' %}
+                        <a href="{% url 'employer_dashboard' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase">Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'jobseeker_dashboard' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase">Dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase px-4 py-2">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase px-4 py-2">Log In</a>
+                    <a href="{% url 'register' %}" class="bg-[#171717] text-white px-8 py-3 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-[#252525] transition-all shadow-lg">Register</a>
+                {% endif %}
+            </div>
+
+            <button id="mobile-menu-btn" class="lg:hidden p-2">
+                <svg class="w-6 h-6 text-[#171717]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-[#FAF9F6] border-t border-[#E7E1DA] px-6 py-4">
+        <div class="flex flex-col space-y-4">
+            <a href="{% url 'job_list' %}" class="text-[#77736F] hover:text-[#171717] font-medium py-2 text-sm uppercase">Find Jobs</a>
+            <a href="#categories" class="text-[#77736F] hover:text-[#171717] font-medium py-2 text-sm uppercase">Categories</a>
+            <a href="#companies" class="text-[#77736F] hover:text-[#171717] font-medium py-2 text-sm uppercase">Companies</a>
+            <hr class="border-[#E7E1DA]">
+            {% if user.is_authenticated %}
+                <a href="{% url 'saved_jobs' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Saved Jobs</a>
+                {% if user.userprofile.role == 'employer' %}
+                    <a href="{% url 'employer_dashboard' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Dashboard</a>
+                {% else %}
+                    <a href="{% url 'jobseeker_dashboard' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Dashboard</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Log In</a>
+                <a href="{% url 'register' %}" class="bg-[#171717] text-white px-6 py-3 rounded-full font-bold text-xs uppercase tracking-widest text-center">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="relative bg-[#F9DDC8] pt-32 pb-20 lg:pt-48 lg:pb-40 overflow-hidden">
+    <!-- Editorial Illustrations (Abstract Shapes for now, can be replaced with SVGs) -->
+    <div class="absolute top-20 right-[-5%] w-96 h-96 opacity-20 pointer-events-none">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#171717" d="M44.7,-76.4C58.1,-69.2,69.1,-57.4,76.5,-43.8C83.9,-30.2,87.7,-15.1,86.5,-0.7C85.3,13.7,79,27.5,70.5,39.8C62.1,52,51.4,62.8,38.8,70.5C26.2,78.2,13.1,82.9,-0.8,84.3C-14.7,85.7,-29.4,83.8,-42.6,76.5C-55.8,69.2,-67.5,56.5,-75.4,42.2C-83.3,27.9,-87.3,14,-86.8,0.3C-86.3,-13.4,-81.3,-26.8,-73.1,-38.5C-64.9,-50.2,-53.4,-60.2,-40.4,-67.7C-27.4,-75.2,-13.7,-80.2,0.5,-81C14.7,-81.8,29.4,-78.4,44.7,-76.4Z" transform="translate(100 100)" />
+        </svg>
+    </div>
+    <div class="absolute bottom-10 left-[-5%] w-72 h-72 opacity-10 pointer-events-none">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#171717" d="M38.1,-65.2C49.3,-58.4,58.3,-47.8,65.2,-35.8C72.1,-23.8,76.9,-11.9,76.4,-0.3C75.8,11.3,70,22.6,62.4,33.1C54.8,43.6,45.4,53.2,34.2,60.1C23,67,11.5,71.1,-0.4,71.9C-12.3,72.6,-24.7,70,-36.4,63.6C-48.1,57.1,-59.2,46.8,-66.4,34.5C-73.6,22.2,-77,7.9,-76,-6.4C-75,-20.7,-69.6,-35,-59.6,-45.5C-49.6,-56,-35,-62.7,-21.4,-67.1C-7.8,-71.5,4.8,-73.6,18.3,-71.1C31.8,-68.6,38.1,-65.2,38.1,-65.2Z" transform="translate(100 100)" />
+        </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div class="max-w-2xl">
+                <div class="inline-block px-4 py-1.5 mb-6 border border-[#171717]/10 rounded-full">
+                    <span class="text-xs font-bold uppercase tracking-widest text-[#171717]/60">The Artisan Marketplace</span>
+                </div>
+                <h1 class="font-heading text-5xl lg:text-7xl text-[#171717] leading-[1.1] mb-8">
+                    Discover your <br/>
+                    <span class="italic text-[#C76B45]">creative potential</span><br/>
+                    in the modern world.
+                </h1>
+                <p class="text-lg lg:text-xl text-[#77736F] mb-12 max-w-lg leading-relaxed">
+                    A curated space for elite designers, developers, and creative minds to find their next career-defining challenge.
+                </p>
+
+                <!-- Refined Search Bar -->
+                <form class="flex flex-col sm:flex-row gap-4 max-w-xl" method="get" action="{% url 'job_list' %}">
+                    <div class="flex-1 relative group">
+                        <input type="text" id="search-input" name="q" placeholder="Search roles..." class="w-full px-6 py-5 bg-[#FAF9F6] border border-[#E7E1DA] focus:border-[#171717] focus:outline-none transition-all text-[#171717] placeholder-[#77736F]/50">
+                        <div id="search-suggestions" class="absolute left-0 right-0 top-full mt-2 bg-white border border-[#E7E1DA] shadow-xl hidden z-20"></div>
+                    </div>
+                    <div class="flex-1 relative">
+                        <input type="text" name="location" placeholder="Location..." class="w-full px-6 py-5 bg-[#FAF9F6] border border-[#E7E1DA] focus:border-[#171717] focus:outline-none transition-all text-[#171717] placeholder-[#77736F]/50">
+                    </div>
+                    <button type="submit" class="bg-[#171717] text-white px-10 py-5 font-bold text-sm uppercase tracking-widest hover:bg-[#252525] transition-all">
+                        Search
+                    </button>
+                </form>
+
+                <div class="mt-8 flex items-center gap-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-[#77736F]">Popular:</span>
+                    <div class="flex gap-4">
+                        <a href="?q=Design" class="text-xs font-medium text-[#171717] hover:text-[#C76B45] underline underline-offset-4">Design</a>
+                        <a href="?q=Product" class="text-xs font-medium text-[#171717] hover:text-[#C76B45] underline underline-offset-4">Product</a>
+                        <a href="?q=Frontend" class="text-xs font-medium text-[#171717] hover:text-[#C76B45] underline underline-offset-4">Frontend</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative flex items-center justify-center mt-10 lg:mt-0">
+                <!-- Soft Peach Circle Background -->
+                <div class="absolute w-64 h-64 sm:w-80 sm:h-80 lg:w-[420px] lg:h-[420px] rounded-full bg-[#F5C9B0] z-0"></div>
+                <!-- Main Connected Scene: Left (Woman walking), Centre (Man at desk laptop - largest focal point), Right (Man walking) -->
+                <div class="relative z-10 flex items-end justify-center -space-x-3 sm:-space-x-4">
+                    <img src="{% static 'images/artisan/character-woman-walking.png' %}" alt="Woman walking illustration" width="183" height="385" class="w-24 sm:w-28 lg:w-44 h-auto object-contain relative z-20 translate-y-4 lg:translate-y-6" loading="lazy">
+                    <img src="{% static 'images/artisan/character-man-at-desk-laptop.png' %}" alt="Man working at desk with laptop" width="389" height="322" class="w-44 sm:w-56 lg:w-80 h-auto object-contain relative z-30" loading="eager" fetchpriority="high">
+                    <img src="{% static 'images/artisan/character-man-walking.png' %}" alt="Bearded man walking illustration" width="192" height="401" class="w-24 sm:w-28 lg:w-44 h-auto object-contain relative z-20 translate-y-4 lg:translate-y-6" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-16 bg-[#FAF9F6] border-y border-[#E7E1DA]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-12">
+            <div class="group">
+                <p class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-2 group-hover:text-[#C76B45] transition-colors">10k+</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-[#77736F]">Active Listings</p>
+            </div>
+            <div class="group">
+                <p class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-2 group-hover:text-[#C76B45] transition-colors">2k+</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-[#77736F]">Premium Partners</p>
+            </div>
+            <div class="group">
+                <p class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-2 group-hover:text-[#C76B45] transition-colors">50k+</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-[#77736F]">Creative Minds</p>
+            </div>
+            <div class="group">
+                <p class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-2 group-hover:text-[#C76B45] transition-colors">15k+</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-[#77736F]">Successful Placements</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Browse Jobs Section -->
+<section class="py-20 lg:py-28 bg-[#FAF9F6]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-16">
+            <div>
+                <h2 class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-4">Latest Opportunities</h2>
+                <p class="text-[#77736F] text-lg">Curated roles for the modern artisan</p>
+            </div>
+            <a href="{% url 'job_list' %}" class="inline-flex items-center gap-2 font-bold text-sm uppercase tracking-widest text-[#171717] hover:text-[#C76B45] transition-colors mt-6 sm:mt-0 underline underline-offset-8">
+                View all jobs
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for job in latest_jobs %}
+            <article class="bg-white p-8 border border-[#E7E1DA] hover:border-[#171717]/20 hover:shadow-2xl transition-all duration-500 group flex flex-col h-full">
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 bg-[#FAF9F6] border border-[#E7E1DA] flex items-center justify-center shrink-0">
+                        {% if job.employer.company_logo %}
+                            <img src="{{ job.employer.company_logo.url }}" alt="{{ job.company }}" class="w-full h-full object-contain p-2">
+                        {% else %}
+                            <span class="font-heading font-bold text-xl text-[#77736F]">{{ job.company|slice:":1"|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <button class="text-[#77736F] hover:text-[#C76B45] transition-colors save-job-btn" data-job-id="{{ job.id }}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                    </button>
+                </div>
+
+                <div class="flex-grow">
+                    <p class="text-[#C76B45] font-bold text-xs uppercase tracking-widest mb-2">{{ job.company }}</p>
+                    <h3 class="font-heading font-bold text-2xl text-[#171717] mb-6 group-hover:text-[#C76B45] transition-colors">
+                        <a href="{% url 'job_detail' job.id %}">{{ job.title }}</a>
+                    </h3>
+
+                    <div class="flex flex-wrap gap-3 mb-8">
+                        <span class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#FAF9F6] text-[#77736F] border border-[#E7E1DA]">
+                            {{ job.location }}
+                        </span>
+                        <span class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#FAF9F6] text-[#77736F] border border-[#E7E1DA]">
+                            {{ job.get_job_type_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E7E1DA] flex items-center justify-between">
+                    <span class="font-bold text-[#171717] text-sm">{{ job.salary|default:"Competitive" }}</span>
+                    <a href="{% url 'job_detail' job.id %}" class="font-bold text-xs uppercase tracking-widest text-[#C76B45] hover:text-[#171717] transition-colors">
+                        Details →
+                    </a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="col-span-full text-center py-20 text-[#77736F]">
+                <p>No jobs available yet. Check back soon!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- [A] Collaboration Section -->
+<section class="py-20 lg:py-28 bg-[#FAF9F6]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-6 leading-tight">Great work happens together.</h2>
+                <p class="text-lg text-[#77736F] leading-relaxed max-w-lg">Discover opportunities, collaborate with talented people and build something meaningful.</p>
+            </div>
+            <div class="space-y-6">
+                <img src="{% static 'images/artisan/hero-concept-1-full.png' %}" alt="Artisan collaboration concept 1" width="750" height="283" class="w-full h-auto rounded-2xl shadow-sm border border-[#E7E1DA]/40 object-contain" loading="lazy">
+                <img src="{% static 'images/artisan/hero-concept-2-full.png' %}" alt="Artisan collaboration concept 2" width="749" height="266" class="w-full h-auto rounded-2xl shadow-sm border border-[#E7E1DA]/40 object-contain" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trusted Companies Section -->
+<section id="companies" class="py-20 lg:py-28 bg-white overflow-hidden relative">
+    <!-- Decorative background elements -->
+    <div class="absolute top-1/2 left-0 -translate-y-1/2 w-64 h-64 bg-primary/5 rounded-full blur-3xl opacity-50 -ml-32"></div>
+    <div class="absolute top-1/2 right-0 -translate-y-1/2 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl opacity-50 -mr-32"></div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 relative">
+        <div class="text-center mb-16">
+            <h2 class="font-heading font-bold text-3xl lg:text-5xl text-dark mb-4">Trusted by <span class="gradient-text">Top Companies</span></h2>
+            <p class="text-gray-600 text-lg">Join thousands of companies finding exceptional talent</p>
+        </div>
+
+        <!-- Infinite Marquee -->
+        <div class="marquee-wrapper relative">
+            <div class="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-[#FAF9F6] to-transparent z-10"></div>
+            <div class="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-[#FAF9F6] to-transparent z-10"></div>
+
+            <div class="marquee-track flex items-center gap-8 py-4 px-4 w-max">
+                {% for company in companies %}
+                <div class="marquee-item group px-2">
+                    <a href="{% url 'company_detail' company.id %}" class="flex items-center justify-center p-8 bg-white border border-[#E7E1DA] rounded-2xl hover:border-[#C76B45] hover:shadow-xl transition-all duration-500 w-56 h-28">
+                        {% if company.company_logo %}
+                            <img src="{{ company.company_logo.url }}" alt="{{ company.company_name }}" class="w-full h-full object-contain grayscale group-hover:grayscale-0 transition-all duration-500">
+                        {% else %}
+                            <span class="font-bold text-xl text-[#77736F] group-hover:text-[#171717]">{{ company.company_name }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+                {% empty %}
+                <!-- Premium Placeholders -->
+                {% for i in "123456"|make_list %}
+                <div class="marquee-item group px-2">
+                    <div class="flex items-center justify-center p-8 bg-white border border-[#E7E1DA] rounded-2xl hover:border-[#C76B45] hover:shadow-xl transition-all duration-500 w-56 h-28">
+                        <span class="font-heading font-bold text-lg text-[#77736F] group-hover:text-[#171717] tracking-widest">
+                            {% if forloop.counter == 1 %}ARTISAN{% elif forloop.counter == 2 %}STUDIO{% elif forloop.counter == 3 %}MODERN{% elif forloop.counter == 4 %}CREATIVE{% elif forloop.counter == 5 %}DIGITAL{% else %}DESIGN{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .marquee-wrapper { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+    .marquee-track { animation: scroll 40s linear infinite; }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+</style>
+
+<!-- Browse by Domain Section -->
+<section id="categories" class="py-20 lg:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="flex flex-col items-center mb-16">
+            <h2 class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-4">Browse by Domain</h2>
+            <div class="w-20 h-1 bg-[#C76B45]"></div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 justify-center">
+            {% for category in categories %}
+            <a href="{% url 'job_list' %}?category={{ category }}" class="border border-[#E7E1DA] p-8 hover:border-[#171717] hover:shadow-2xl transition-all duration-500 group flex flex-col items-center text-center bg-[#FAF9F6]">
+                <div class="w-16 h-16 mb-6 bg-white rounded-full flex items-center justify-center group-hover:bg-[#C76B45] transition-colors shadow-sm">
+                    {% with cat_lower=category|lower %}
+                    {% if cat_lower == "backend development" or cat_lower == "backend" %}
+                        <img src="{% static 'images/artisan/icon-backend.png' %}" alt="{{ category }} icon" width="82" height="63" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "cybersecurity" %}
+                        <img src="{% static 'images/artisan/icon-cybersecurity.png' %}" alt="{{ category }} icon" width="59" height="72" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "frontend development" or cat_lower == "frontend" %}
+                        <img src="{% static 'images/artisan/icon-frontend.png' %}" alt="{{ category }} icon" width="81" height="66" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "marketing" %}
+                        <img src="{% static 'images/artisan/icon-marketing.png' %}" alt="{{ category }} icon" width="83" height="61" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "software engineering" %}
+                        <img src="{% static 'images/artisan/icon-software-engineering.png' %}" alt="{{ category }} icon" width="65" height="67" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "data science" %}
+                        <img src="{% static 'images/artisan/icon-data-science.png' %}" alt="{{ category }} icon" width="70" height="63" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "ui/ux design" or cat_lower == "ui ux design" %}
+                        <img src="{% static 'images/artisan/icon-ui-ux-design.png' %}" alt="{{ category }} icon" width="75" height="63" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% elif cat_lower == "networking" %}
+                        <img src="{% static 'images/artisan/icon-networking.png' %}" alt="{{ category }} icon" width="80" height="63" class="w-10 h-10 object-contain group-hover:brightness-0 group-hover:invert transition-all" loading="lazy">
+                    {% else %}
+                        <svg class="w-8 h-8 text-[#171717] group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+                <h3 class="font-bold text-[#171717] tracking-wider uppercase text-sm">{{ category }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- [B] Job Seekers Section -->
+<section class="py-20 lg:py-28 bg-[#FAF9F6]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-6 leading-tight">Your next opportunity starts here.</h2>
+                <p class="text-lg text-[#77736F] leading-relaxed mb-8 max-w-lg">Find meaningful work, explore companies and take the next step in your career.</p>
+                <a href="{% url 'job_list' %}" class="inline-block bg-[#171717] text-white px-8 py-4 font-bold text-xs uppercase tracking-widest hover:bg-[#252525] transition-all">Explore Jobs</a>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-[#E7E1DA] shadow-sm flex flex-col items-center justify-center text-center">
+                    <img src="{% static 'images/artisan/feature-candidate-designer.png' %}" alt="Candidate designer illustration" width="222" height="172" class="w-full h-36 object-contain mb-4" loading="lazy">
+                    <span class="font-heading font-bold text-sm text-[#171717]">Design Talent</span>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-[#E7E1DA] shadow-sm flex flex-col items-center justify-center text-center">
+                    <img src="{% static 'images/artisan/feature-candidate-engineer.png' %}" alt="Candidate engineer illustration" width="224" height="172" class="w-full h-36 object-contain mb-4" loading="lazy">
+                    <span class="font-heading font-bold text-sm text-[#171717]">Engineering Talent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- [C] Employers Section -->
+<section class="py-20 lg:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div class="order-2 lg:order-1 flex justify-center">
+                <div class="bg-[#FAF9F6] p-8 rounded-2xl border border-[#E7E1DA] shadow-sm w-full max-w-md">
+                    <img src="{% static 'images/artisan/feature-employer.png' %}" alt="Employer hiring illustration" width="230" height="172" class="w-full h-48 object-contain mb-4" loading="lazy">
+                </div>
+            </div>
+            <div class="order-1 lg:order-2">
+                <h2 class="font-heading font-bold text-4xl lg:text-5xl text-[#171717] mb-6 leading-tight">Find the people who move your business forward.</h2>
+                <p class="text-lg text-[#77736F] leading-relaxed mb-8 max-w-lg">Connect with talented professionals and discover the right people for your team.</p>
+                <a href="{% url 'employer_job_create' %}" class="inline-block bg-[#171717] text-white px-8 py-4 font-bold text-xs uppercase tracking-widest hover:bg-[#252525] transition-all">Post a Job</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Job Alert Subscription Section -->
+<section class="py-20 lg:py-24 bg-gradient-to-r from-primary to-purple-600 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-4xl mx-auto px-6 lg:px-8 text-center relative">
+        <h2 class="font-heading font-bold text-3xl lg:text-4xl text-white mb-4">Get Job Alerts</h2>
+        <p class="text-white/80 text-lg mb-8">Subscribe to receive the latest opportunities in your inbox</p>
+        <form id="subscribe-form" class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+            <input type="email" id="subscribe-email" placeholder="Enter your email" required class="flex-1 px-6 py-4 rounded-xl focus:outline-none focus:ring-4 focus:ring-white/30 text-gray-900">
+            <button type="submit" class="px-8 py-4 bg-dark text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors whitespace-nowrap">
+                Subscribe
+            </button>
+        </form>
+        <p id="subscribe-success" class="hidden text-white mt-4">Thanks for subscribing!</p>
+        <p class="text-white/60 text-sm mt-4">Join 25,000+ subscribers.</p>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include "includes/footer.html" %}
+
+<!-- Mobile Menu Script -->
+<script>
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const searchInput = document.getElementById('search-input');
+    const searchSuggestions = document.getElementById('search-suggestions');
+    const recentSearchesDiv = document.getElementById('recent-searches');
+    const recentSearchList = document.getElementById('recent-search-list');
+    const subscribeForm = document.getElementById('subscribe-form');
+    const subscribeSuccess = document.getElementById('subscribe-success');
+
+    mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // Search autosuggestions
+    const suggestions = [
+        'Software Engineer', 'Product Designer', 'Data Scientist', 'UX Researcher',
+        'Marketing Manager', 'Sales Representative', 'Frontend Developer', 'Backend Developer',
+        'Full Stack Developer', 'DevOps Engineer', 'UI Designer', 'Content Writer'
+    ];
+
+    searchInput.addEventListener('input', (e) => {
+        const value = e.target.value.toLowerCase();
+        if (value.length > 0) {
+            const filtered = suggestions.filter(s => s.toLowerCase().includes(value));
+            if (filtered.length > 0) {
+                searchSuggestions.innerHTML = filtered.map(s => 
+                    `<a href="{% url 'job_list' %}?q=${encodeURIComponent(s)}" class="block px-4 py-3 hover:bg-gray-50 text-gray-700 text-sm">${s}</a>`
+                ).join('');
+                searchSuggestions.classList.remove('hidden');
+            } else {
+                searchSuggestions.classList.add('hidden');
+            }
+        } else {
+            searchSuggestions.classList.add('hidden');
+        }
+    });
+
+    searchInput.addEventListener('blur', () => {
+        setTimeout(() => searchSuggestions.classList.add('hidden'), 200);
+    });
+
+    // Recent searches
+    function getRecentSearches() {
+        return JSON.parse(localStorage.getItem('recentSearches') || '[]');
+    }
+
+    function addRecentSearch(term) {
+        let recent = getRecentSearches();
+        recent = recent.filter(s => s !== term);
+        recent.unshift(term);
+        recent = recent.slice(0, 5);
+        localStorage.setItem('recentSearches', JSON.stringify(recent));
+        updateRecentSearchesUI();
+    }
+
+    function updateRecentSearchesUI() {
+        const recent = getRecentSearches();
+        if (recent.length > 0) {
+            recentSearchesDiv.classList.remove('hidden');
+            recentSearchList.innerHTML = recent.map(s => 
+                `<a href="{% url 'job_list' %}?q=${encodeURIComponent(s)}" class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-primary hover:text-white transition-colors">${s}</a>`
+            ).join('');
+        }
+    }
+
+    // Save search on form submit
+    document.querySelector('form[action*="job_list"]').addEventListener('submit', (e) => {
+        const searchValue = searchInput.value.trim();
+        if (searchValue) {
+            addRecentSearch(searchValue);
+        }
+    });
+
+    updateRecentSearchesUI();
+
+    // Subscribe form
+    subscribeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('subscribe-email').value;
+        let subscribers = JSON.parse(localStorage.getItem('subscribers') || '[]');
+        if (!subscribers.includes(email)) {
+            subscribers.push(email);
+            localStorage.setItem('subscribers', JSON.stringify(subscribers));
+            subscribeForm.classList.add('hidden');
+            subscribeSuccess.classList.remove('hidden');
+        }
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+</script>
+
+{% endblock %}

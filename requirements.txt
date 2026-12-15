@@ -1,0 +1,32 @@
+# ARTISAN. — Production Requirements
+# Only packages actually used by the Django application
+
+# Core Django
+Django==5.2.8
+asgiref==3.10.0
+sqlparse==0.5.3
+
+# Production server & static files
+gunicorn
+whitenoise
+python-decouple==3.8
+
+# Database
+dj-database-url
+psycopg2-binary
+
+# REST API
+djangorestframework==3.15.2
+django-cors-headers==4.6.0
+djangorestframework-simplejwt==5.4.0
+
+# AI — Resume parsing & NLP
+PyMuPDF>=1.24.0
+spacy>=3.7.0
+
+# Image handling (company logos, profile photos)
+pillow==11.3.0
+
+# Utilities
+requests==2.32.5
+tzdata==2025.2

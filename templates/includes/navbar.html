@@ -1,0 +1,106 @@
+<!-- Navbar -->
+<nav class="fixed w-full top-0 z-50 bg-[#FAF9F6]/90 backdrop-blur-lg border-b border-[#E7E1DA]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+            <a href="{% url 'home' %}" class="font-heading font-bold text-2xl text-[#171717]">
+                ARTISAN<span class="text-[#C76B45]">.</span>
+            </a>
+
+            <div class="hidden lg:flex items-center space-x-10">
+                <a href="{% url 'job_list' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm tracking-wide uppercase">Find Jobs</a>
+                <a href="{% url 'home' %}#categories" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm tracking-wide uppercase">Categories</a>
+                <a href="{% url 'companies' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm tracking-wide uppercase">Companies</a>
+            </div>
+
+            <div class="hidden lg:flex items-center space-x-6">
+                {% if user.is_authenticated %}
+                    {% if user.userprofile.role != 'employer' %}
+                        <a href="{% url 'saved_jobs' %}" class="text-[#77736F] hover:text-[#171717] transition-colors" title="Saved Jobs">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </a>
+                    {% endif %}
+
+                    {% if user.userprofile.role == 'employer' %}
+                        <a href="{% url 'employer_dashboard' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase">Dashboard</a>
+                        <a href="{% url 'employer_job_create' %}" class="bg-[#171717] text-white px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-[#252525] transition-all">Post a Job</a>
+                    {% else %}
+                        <a href="{% url 'jobseeker_dashboard' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase">Dashboard</a>
+                    {% endif %}
+
+                    <div class="relative group">
+                        <button class="flex items-center gap-2 text-[#77736F] hover:text-[#171717]">
+                            <div class="w-8 h-8 rounded-full bg-[#171717]/5 flex items-center justify-center text-[#171717] font-bold text-xs">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-[#E7E1DA] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            {% if user.userprofile.role == 'employer' %}
+                                <a href="{% url 'employer_company' %}" class="block px-4 py-3 text-sm text-[#77736F] hover:text-[#171717] hover:bg-[#FAF9F6] rounded-t-xl">Company Profile</a>
+                            {% else %}
+                                <a href="{% url 'profile' %}" class="block px-4 py-3 text-sm text-[#77736F] hover:text-[#171717] hover:bg-[#FAF9F6] rounded-t-xl">My Profile</a>
+                            {% endif %}
+                            <a href="{% url 'logout' %}" class="block px-4 py-3 text-sm text-[#77736F] hover:text-[#171717] hover:bg-[#FAF9F6] rounded-b-xl">Logout</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-[#77736F] hover:text-[#171717] transition-colors font-medium text-sm uppercase px-4 py-2">Log In</a>
+                    <a href="{% url 'register' %}" class="bg-[#171717] text-white px-8 py-3 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-[#252525] transition-all shadow-lg">Register</a>
+                {% endif %}
+            </div>
+
+            <button id="mobile-menu-btn" class="lg:hidden p-2">
+                <svg class="w-6 h-6 text-[#171717]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-[#FAF9F6] border-t border-[#E7E1DA] px-6 py-4">
+        <div class="flex flex-col space-y-4">
+            <a href="{% url 'job_list' %}" class="text-[#77736F] hover:text-[#171717] font-medium py-2 text-sm uppercase">Find Jobs</a>
+            <a href="{% url 'home' %}#categories" class="text-[#77736F] hover:text-[#171717] font-medium py-2 text-sm uppercase">Categories</a>
+            <a href="{% url 'companies' %}" class="text-[#77736F] hover:text-[#171717] font-medium py-2 text-sm uppercase">Companies</a>
+            <hr class="border-[#E7E1DA]">
+            {% if user.is_authenticated %}
+                {% if user.userprofile.role == 'employer' %}
+                    <a href="{% url 'employer_dashboard' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Dashboard</a>
+                    <a href="{% url 'employer_job_create' %}" class="bg-[#171717] text-white px-6 py-3 rounded-full font-bold text-xs uppercase tracking-widest text-center">Post a Job</a>
+                {% else %}
+                    <a href="{% url 'jobseeker_dashboard' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Dashboard</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-[#77736F] font-medium py-2 text-sm uppercase">Log In</a>
+                <a href="{% url 'register' %}" class="bg-[#171717] text-white px-6 py-3 rounded-full font-bold text-xs uppercase tracking-widest text-center">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<script>
+    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        document.getElementById('mobile-menu')?.classList.toggle('hidden');
+    });
+</script>
+
+{% if messages %}
+<div class="fixed top-24 right-6 z-[60] space-y-4 max-w-md">
+    {% for message in messages %}
+    <div class="bg-white border border-[#E7E1DA] shadow-2xl p-4 rounded-xl flex items-start gap-4 animate-fade-in-up">
+        <div class="mt-1">
+            {% if message.tags == 'success' %}
+                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            {% elif message.tags == 'error' %}
+                <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            {% else %}
+                <svg class="w-5 h-5 text-[#C76B45]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            {% endif %}
+        </div>
+        <p class="text-sm font-medium text-[#171717]">{{ message }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,27 @@
+{% extends "employer/base_employer.html" %}
+{% block title %}{{ action }} Job — Employer{% endblock %}
+{% block employer_content %}
+<h1 class="text-3xl font-extrabold text-charcoal mb-8">{{ action }} Job Listing</h1>
+<div class="max-w-2xl bg-white rounded-2xl border border-artisan-border p-8">
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    {% for field in form %}
+    <div>
+      <label class="block text-sm font-bold text-charcoal mb-1">{{ field.label }}</label>
+      {% if field.field.widget.input_type == 'textarea' or field.name == 'description' %}
+      <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" rows="6" class="w-full rounded-2xl border border-artisan-border bg-ivory text-charcoal placeholder-soft-grey focus:outline-none focus:ring-4 focus:ring-terracotta/20 focus:border-terracotta transition-all p-3">{{ field.value|default:'' }}</textarea>
+      {% elif field.field.widget.input_type == 'select' or field.name == 'job_type' or field.name == 'status' %}
+      <div class="w-full">{{ field }}</div>
+      {% else %}
+      <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.name }}" id="{{ field.id_for_label }}" value="{{ field.value|default:'' }}" class="w-full rounded-2xl border border-artisan-border bg-ivory text-charcoal placeholder-soft-grey focus:outline-none focus:ring-4 focus:ring-terracotta/20 focus:border-terracotta transition-all p-3">
+      {% endif %}
+      {% if field.errors %}<p class="text-[10px] text-red-600 font-bold uppercase tracking-wider ml-1 mt-1">{{ field.errors.0 }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="flex gap-3 pt-4">
+      <button type="submit" class="btn-artisan-primary px-6 py-3 font-bold rounded-xl">Save</button>
+      <a href="{% url 'employer_jobs' %}" class="px-6 py-3 border border-artisan-border font-bold rounded-xl text-charcoal hover:bg-terracotta/5 transition-colors">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

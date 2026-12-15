@@ -1,0 +1,82 @@
+/* ─────────────────────────────────────────
+   Home Page Specific Styles & Animations
+───────────────────────────────────────── */
+
+/* Floating animation for hero illustration */
+@keyframes float {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-18px); }
+    100% { transform: translateY(0px); }
+}
+.animate-float { animation: float 6s ease-in-out infinite; }
+
+/* Mesh background orb float */
+@keyframes mesh-float {
+    0%   { transform: translateY(0) scale(1); }
+    50%  { transform: translateY(-30px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
+}
+.mesh-sphere {
+    position: absolute;
+    filter: blur(80px);
+    z-index: -1;
+    animation: mesh-float 10s ease-in-out infinite;
+}
+
+/* Fade-in-up entrance */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.7s ease forwards; }
+
+/* Hide scrollbar on carousel */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Custom scrollbar for body */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.15);
+    border-radius: 20px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.3);
+}
+
+/* ─────────────────────────────────────────
+   Job Cards Premium Styling
+   ───────────────────────────────────────── */
+
+.job-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.job-card:hover {
+    transform: translateY(-8px);
+}
+
+.btn-primary-sm {
+    background: #6366f1; /* Fallback */
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    color: white !important;
+}
+
+.btn-primary-sm:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.save-job-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Section Title Hover Effect */
+.gradient-text {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
