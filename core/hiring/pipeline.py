@@ -54,6 +54,7 @@ class PipelineService:
         if old_status == new_status:
             return application
 
+        application._pipeline_history_created = True
         application.status = new_status
         application.save(update_fields=["status"])
 

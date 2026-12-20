@@ -4,10 +4,14 @@ Login, register, email verification, password reset.
 """
 
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from core import views
 
 urlpatterns = [
+    # Redirect legacy /login/ to canonical /accounts/login/ before Django's auth URLs
+    path("login/", RedirectView.as_view(url="/accounts/login/", permanent=True)),
+
     # Django built-in auth (password reset, etc.)
     path("", include("django.contrib.auth.urls")),
 

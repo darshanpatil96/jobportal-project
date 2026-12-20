@@ -32,11 +32,11 @@ def application_status_history_fallback(sender, instance, created, **kwargs):
     old_status = getattr(instance, "_old_status", None)
     if not old_status or old_status == instance.status:
         return
-    if ApplicationStatusHistory.objects.filter(
-        application=instance,
-        old_status=Application.normalize_status(old_status),
-        new_status=Application.normalize_status(instance.status),
-    ).exists():
+    if getattr(instance, '_pipeline_history_created', False):
+        return
+
+    latest = ApplicationStatusHistory.objects.filter(application=instance).order_by('-updated_at').first()
+    if latest and latest.new_status == Application.normalize_status(instance.status):
         return
     ApplicationStatusHistory.objects.create(
         application=instance,

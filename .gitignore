@@ -46,3 +46,37 @@ node_modules/
 frontend-candidate/dist/
 frontend-employer/dist/
 *.local
+# Temporary debugging / verification scripts (not part of project)
+_b64_append.txt
+_fix_tests.py
+_migrate_profile_edit.py
+_tfix.py
+_verify_batch1.py
+_verify_step35.py
+_verify_step35b.py
+_verify_step4_p1.py
+_verify_step4_p2.py
+_verify_step4_p3.py
+core/tests.py.bak
+_backups/
+
+# Test output artifacts
+ok.txt
+fail.txt
+passing.txt
+summary.txt
+test_all.txt
+test_file.txt
+test_final.txt
+test_names.txt
+test_output.txt
+test_results.txt
+test_summary.txt
+tatus
+
+# Local IDE / CLI artifacts
+.claude/
+
+# Scripts containing hardcoded credentials - do not publish
+reset_all_pw.py
+reset_pw.py

@@ -132,11 +132,11 @@
                             <div class="flex items-center gap-4">
                                 <span class="px-3 py-1 text-[10px] font-bold uppercase rounded-full border
                                     {% if app.status == 'Applied' %}bg-terracotta/10 border-terracotta/20 text-terracotta
-                                    {% elif app.status == 'Under Review' %}bg-terracotta/10 border-terracotta/20 text-terracotta
-                                    {% elif app.status == 'Shortlisted' %}bg-terracotta/10 border-terracotta/20 text-terracotta
-                                    {% elif app.status == 'Interview' %}bg-terracotta/10 border-terracotta/20 text-terracotta
-                                    {% elif app.status == 'Hired' %}bg-terracotta/10 border-terracotta/20 text-terracotta
-                                    {% elif app.status == 'Rejected' %}bg-terracotta/10 border-terracotta/20 text-terracotta
+                                    {% elif app.status == 'Screening' %}bg-terracotta/10 border-terracotta/20 text-terracotta
+                                    {% elif app.status == 'Technical Round' %}bg-terracotta/10 border-terracotta/20 text-terracotta
+                                    {% elif app.status == 'HR Round' %}bg-terracotta/10 border-terracotta/20 text-terracotta
+                                    {% elif app.status == 'Final Review' %}bg-terracotta/10 border-terracotta/20 text-terracotta
+                                    {% elif app.status == 'Offer Sent' %}bg-terracotta/10 border-terracotta/20 text-terracotta
                                     {% else %}bg-terracotta/10 border-terracotta/20 text-terracotta{% endif %}">
                                     {{ app.status }}
                                 </span>

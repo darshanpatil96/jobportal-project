@@ -58,11 +58,14 @@
                     <td class="px-10 py-6">
                       <span class="inline-flex px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest
                         {% if app.status == 'Applied' %}bg-blue-50 text-blue-600
-                        {% elif app.status == 'Under Review' %}bg-sky-50 text-sky-600
-                        {% elif app.status == 'Shortlisted' %}bg-indigo-50 text-indigo-600
-                        {% elif app.status == 'Interview' %}bg-amber-50 text-amber-600
+                        {% elif app.status == 'Screening' %}bg-sky-50 text-sky-600
+                        {% elif app.status == 'Technical Round' %}bg-indigo-50 text-indigo-600
+                        {% elif app.status == 'HR Round' %}bg-amber-50 text-amber-600
+                        {% elif app.status == 'Final Review' %}bg-emerald-50 text-emerald-600
+                        {% elif app.status == 'Offer Sent' %}bg-purple-50 text-purple-600
                         {% elif app.status == 'Hired' %}bg-emerald-50 text-emerald-600
                         {% elif app.status == 'Rejected' %}bg-rose-50 text-rose-600
+                        {% elif app.status == 'Withdrawn' %}bg-slate-50 text-slate-600
                         {% else %}bg-slate-50 text-slate-500{% endif %}">
                         {{ app.status }}
                       </span>
@@ -101,3 +104,4 @@
   </div>
 </div>
 {% endblock %}
+

@@ -104,6 +104,7 @@ class AuthViewsTestCase(TestCase):
     def test_profile_retrieval(self):
         # Try to access profile without logging in (should redirect to login)
         response = self.client.get(reverse("profile"))
+                # @employer_required redirects non-employers (302), not 302
         self.assertEqual(response.status_code, 302)
         
         # Log in first
@@ -213,6 +214,7 @@ class EmployerPortalTests(TestCase):
     def test_employer_dashboard_requires_employer_role(self):
         self.client.login(username="seeker_p", password="pass12345")
         response = self.client.get(reverse("employer_dashboard"))
+                # @employer_required redirects non-employers (302), not 302
         self.assertEqual(response.status_code, 302)
 
     def test_employer_dashboard_loads(self):
@@ -492,3 +494,317 @@ class ApplicationWorkflowIntegrationTest(TestCase):
         applications = list(response.context["applications"])
         self.assertEqual(len(applications), 1)
         self.assertEqual(applications[0].user.username, "wf_seeker")
+
+
+# STEP 6 — Job Application & Hiring Workflow Tests
+
+
+class Step6ApplicationWorkflowTests(TestCase):
+    def _make_employer_and_job(self, status="Open"):
+        from core.services.employer.workspace import WorkspaceService
+        employer_user = User.objects.create_user(
+            username="s6_emp", password="pass12345", email="e@s6.com"
+        )
+        emp_profile = UserProfile.objects.create(
+            user=employer_user, role="employer", company_name="S6 Co",
+            email_verified=True,
+        )
+        workspace = WorkspaceService.auto_create_from_profile(emp_profile)
+        job = Job.objects.create(
+            employer=emp_profile,
+            workspace=workspace,
+            title="S6 Dev",
+            company="S6 Co",
+            description="Python Django developer",
+            location="Remote",
+            category="Engineering",
+            status=status,
+        )
+        seeker = User.objects.create_user(
+            username="s6_seeker", password="pass12345", email="s@s6.com"
+        )
+        UserProfile.objects.create(
+            user=seeker, role="jobseeker", email_verified=True
+        )
+        return emp_profile, job, seeker
+
+    def test_successful_application_submission(self):
+        _, job, seeker = self._make_employer_and_job("Open")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.post(
+            reverse("apply_job", kwargs={"job_id": job.id}),
+            {"qualification": "B.Tech", "phone": "9876543210", "experience": "2 years"},
+        )
+        self.assertRedirects(response, reverse("job_detail", kwargs={"job_id": job.id}))
+        app = Application.objects.get(user=seeker, job=job)
+        self.assertEqual(app.status, "Applied")
+
+    def test_duplicate_application_prevention(self):
+        _, job, seeker = self._make_employer_and_job("Open")
+        Application.objects.create(user=seeker, job=job, status="Applied")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.post(
+            reverse("apply_job", kwargs={"job_id": job.id}),
+            {"qualification": "B.Tech", "phone": "9876543210", "experience": "2 years"},
+        )
+        self.assertEqual(Application.objects.filter(user=seeker, job=job).count(), 1)
+        self.assertRedirects(response, reverse("job_detail", kwargs={"job_id": job.id}))
+
+    def test_closed_job_application_prevention(self):
+        _, job, seeker = self._make_employer_and_job("Closed")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.post(
+            reverse("apply_job", kwargs={"job_id": job.id}),
+            {"qualification": "B.Tech", "phone": "9876543210", "experience": "2 years"},
+        )
+        self.assertRedirects(response, reverse("job_detail", kwargs={"job_id": job.id}))
+        self.assertEqual(Application.objects.filter(user=seeker, job=job).count(), 0)
+
+    def test_draft_job_application_prevention(self):
+        _, job, seeker = self._make_employer_and_job("Draft")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.post(
+            reverse("apply_job", kwargs={"job_id": job.id}),
+            {"qualification": "B.Tech", "phone": "9876543210", "experience": "2 years"},
+        )
+        self.assertRedirects(response, reverse("job_detail", kwargs={"job_id": job.id}))
+        self.assertEqual(Application.objects.filter(user=seeker, job=job).count(), 0)
+
+    def test_candidate_application_listing(self):
+        _, job, seeker = self._make_employer_and_job("Open")
+        Application.objects.create(user=seeker, job=job, status="Applied")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.get(reverse("my_applications"))
+        self.assertEqual(response.status_code, 200)
+        apps = list(response.context["applications"])
+        self.assertEqual(len(apps), 1)
+        self.assertEqual(apps[0].status, "Applied")
+
+    def test_candidate_application_withdrawal(self):
+        _, job, seeker = self._make_employer_and_job("Open")
+        app = Application.objects.create(user=seeker, job=job, status="Applied")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.post(
+            reverse("withdraw_application", kwargs={"app_id": app.id})
+        )
+        self.assertRedirects(response, reverse("my_applications"))
+        app.refresh_from_db()
+        self.assertEqual(app.status, "Withdrawn")
+
+    def test_withdrawn_application_cannot_be_reapplied(self):
+        _, job, seeker = self._make_employer_and_job("Open")
+        Application.objects.create(user=seeker, job=job, status="Withdrawn")
+        self.client.login(username="s6_seeker", password="pass12345")
+        response = self.client.post(
+            reverse("apply_job", kwargs={"job_id": job.id}),
+            {"qualification": "B.Tech", "phone": "9876543210", "experience": "2 years"},
+        )
+        self.assertEqual(Application.objects.filter(user=seeker, job=job).count(), 1)
+
+
+class Step6EmployerApplicationAccessTests(TestCase):
+    def test_employer_application_listing_own_jobs(self):
+        from core.services.employer.workspace import WorkspaceService
+        eu = User.objects.create_user(username="s6ea", password="pass12345")
+        ep = UserProfile.objects.create(
+            user=eu, role="employer", company_name="CoA", email_verified=True
+        )
+        ws = WorkspaceService.auto_create_from_profile(ep)
+        job = Job.objects.create(
+            employer=ep, workspace=ws, title="JobA", company="CoA",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        seeker = User.objects.create_user(username="s6sa", password="pass12345")
+        UserProfile.objects.create(user=seeker, role="jobseeker", email_verified=True)
+        Application.objects.create(user=seeker, job=job, status="Applied")
+        self.client.login(username="s6ea", password="pass12345")
+        response = self.client.get(reverse("employer_applications"))
+        self.assertEqual(response.status_code, 200)
+        apps = list(response.context["applications"])
+        self.assertEqual(len(apps), 1)
+
+    def test_employer_cannot_access_other_employer_application(self):
+        from core.services.employer.workspace import WorkspaceService
+        eu1 = User.objects.create_user(username="s6eb1", password="pass12345")
+        ep1 = UserProfile.objects.create(
+            user=eu1, role="employer", company_name="CoB1", email_verified=True
+        )
+        eu2 = User.objects.create_user(username="s6eb2", password="pass12345")
+        ep2 = UserProfile.objects.create(
+            user=eu2, role="employer", company_name="CoB2", email_verified=True
+        )
+        ws1 = WorkspaceService.auto_create_from_profile(ep1)
+        job1 = Job.objects.create(
+            employer=ep1, workspace=ws1, title="JobB1", company="CoB1",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        ws2 = WorkspaceService.auto_create_from_profile(ep2)
+        job2 = Job.objects.create(
+            employer=ep2, workspace=ws2, title="JobB2", company="CoB2",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        seeker = User.objects.create_user(username="s6sb", password="pass12345")
+        UserProfile.objects.create(user=seeker, role="jobseeker", email_verified=True)
+        app_other = Application.objects.create(user=seeker, job=job2, status="Applied")
+        self.client.login(username="s6eb1", password="pass12345")
+        response = self.client.get(
+            reverse("employer_candidate_detail", kwargs={"app_id": app_other.id})
+        )
+                # @employer_required redirects non-employers (302), not 404
+        self.assertEqual(response.status_code, 404)
+
+
+class Step6PipelineTransitionTests(TestCase):
+    def _make_app(self):
+        from core.services.employer.workspace import WorkspaceService
+        eu = User.objects.create_user(username="s6pc", password="pass12345")
+        ep = UserProfile.objects.create(
+            user=eu, role="employer", company_name="CoC", email_verified=True
+        )
+        ws = WorkspaceService.auto_create_from_profile(ep)
+        job = Job.objects.create(
+            employer=ep, workspace=ws, title="JobC", company="CoC",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        seeker = User.objects.create_user(username="s6sc", password="pass12345")
+        UserProfile.objects.create(user=seeker, role="jobseeker", email_verified=True)
+        app = Application.objects.create(user=seeker, job=job, status="Applied")
+        return app, eu
+
+    def test_valid_transition_applied_to_screening(self):
+        from core.hiring.pipeline import PipelineService
+        app, eu = self._make_app()
+        PipelineService.transition(app, "Screening", updated_by=eu)
+        app.refresh_from_db()
+        self.assertEqual(app.status, "Screening")
+        self.assertTrue(app.status_history.exists())
+
+    def test_invalid_transition_applied_to_hired_raises(self):
+        from core.hiring.pipeline import PipelineService
+        from django.core.exceptions import ValidationError
+        app, eu = self._make_app()
+        with self.assertRaises(ValidationError):
+            PipelineService.transition(app, "Hired", updated_by=eu)
+
+    def test_terminal_withdrawn_cannot_move_to_active(self):
+        from core.hiring.pipeline import PipelineService
+        app, eu = self._make_app()
+        PipelineService.transition(app, "Withdrawn", updated_by=eu)
+        app.refresh_from_db()
+        self.assertEqual(app.status, "Withdrawn")
+        with self.assertRaises(Exception):
+            PipelineService.transition(app, "Screening", updated_by=eu)
+
+    def test_full_pipeline_to_hired(self):
+        from core.hiring.pipeline import PipelineService
+        app, eu = self._make_app()
+        PipelineService.transition(app, "Screening", updated_by=eu)
+        PipelineService.transition(app, "Technical Round", updated_by=eu)
+        PipelineService.transition(app, "HR Round", updated_by=eu)
+        PipelineService.transition(app, "Final Review", updated_by=eu)
+        PipelineService.transition(app, "Offer Sent", updated_by=eu)
+        PipelineService.transition(app, "Hired", updated_by=eu)
+        app.refresh_from_db()
+        self.assertEqual(app.status, "Hired")
+        # 6 transitions = 6 history entries
+        self.assertEqual(app.status_history.count(), 6)
+
+    def test_status_history_recorded(self):
+        from core.hiring.pipeline import PipelineService
+        app, eu = self._make_app()
+        PipelineService.transition(app, "Rejected", updated_by=eu, notes="Not a fit")
+        history = app.status_history.order_by("-updated_at").first()
+        self.assertEqual(history.old_status, "Applied")
+        self.assertEqual(history.new_status, "Rejected")
+        self.assertEqual(history.notes, "Not a fit")
+        self.assertEqual(history.updated_by, eu)
+
+
+class Step6UnauthorizedStatusUpdateTests(TestCase):
+    def _make_app(self):
+        from core.services.employer.workspace import WorkspaceService
+        eu = User.objects.create_user(username="s6ua", password="pass12345")
+        ep = UserProfile.objects.create(
+            user=eu, role="employer", company_name="CoD", email_verified=True
+        )
+        ws = WorkspaceService.auto_create_from_profile(ep)
+        job = Job.objects.create(
+            employer=ep, workspace=ws, title="JobD", company="CoD",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        seeker = User.objects.create_user(username="s6sa2", password="pass12345")
+        UserProfile.objects.create(user=seeker, role="jobseeker", email_verified=True)
+        app = Application.objects.create(user=seeker, job=job, status="Applied")
+        return app, eu, seeker
+
+    def test_seeker_cannot_update_status_via_employer_view(self):
+        app, eu, seeker = self._make_app()
+        self.client.login(username="s6sa2", password="pass12345")
+        response = self.client.post(
+            reverse("employer_candidate_detail", kwargs={"app_id": app.id}),
+            {"action": "status", "status": "Rejected"},
+        )
+                # @employer_required redirects non-employers (302), not 302
+        self.assertEqual(response.status_code, 302)
+
+    def test_other_employer_cannot_update_status(self):
+        app, eu, seeker = self._make_app()
+        from core.services.employer.workspace import WorkspaceService
+        eu2 = User.objects.create_user(username="s6ua2", password="pass12345")
+        ep2 = UserProfile.objects.create(
+            user=eu2, role="employer", company_name="CoE", email_verified=True
+        )
+        ws2 = WorkspaceService.auto_create_from_profile(ep2)
+        job2 = Job.objects.create(
+            employer=ep2, workspace=ws2, title="JobE", company="CoE",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        self.client.login(username="s6ua2", password="pass12345")
+        response = self.client.post(
+            reverse("employer_candidate_detail", kwargs={"app_id": app.id}),
+            {"action": "status", "status": "Rejected"},
+        )
+                # @employer_required redirects non-employers (302), not 404
+        self.assertEqual(response.status_code, 404)
+
+
+class Step6ApplicationPersistenceTests(TestCase):
+    def _make_app(self):
+        from core.services.employer.workspace import WorkspaceService
+        eu = User.objects.create_user(username="s6pp", password="pass12345")
+        ep = UserProfile.objects.create(
+            user=eu, role="employer", company_name="CoF", email_verified=True
+        )
+        ws = WorkspaceService.auto_create_from_profile(ep)
+        job = Job.objects.create(
+            employer=ep, workspace=ws, title="JobF", company="CoF",
+            description="desc", location="Remote", category="Engineering",
+            status="Open",
+        )
+        seeker = User.objects.create_user(username="s6sp", password="pass12345")
+        UserProfile.objects.create(user=seeker, role="jobseeker", email_verified=True)
+        app = Application.objects.create(user=seeker, job=job, status="Applied")
+        return app, eu, seeker
+
+    def test_status_persists_after_employer_transition(self):
+        from core.hiring.pipeline import PipelineService
+        app, eu, seeker = self._make_app()
+        PipelineService.transition(app, "Screening", updated_by=eu)
+        app.refresh_from_db()
+        self.assertEqual(app.status, "Screening")
+
+    def test_candidate_sees_updated_status(self):
+        from core.hiring.pipeline import PipelineService
+        app, eu, seeker = self._make_app()
+        PipelineService.transition(app, "Screening", updated_by=eu)
+        self.client.login(username="s6sp", password="pass12345")
+        response = self.client.get(reverse("my_applications"))
+        apps = list(response.context["applications"])
+        self.assertEqual(apps[0].status, "Screening")
+

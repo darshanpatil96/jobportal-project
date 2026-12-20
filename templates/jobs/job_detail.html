@@ -1,4 +1,4 @@
-{% extends "shared/base.html" %}
+{% extends "shared/base_public.html" %}
 {% load static %}
 {% block title %}{{ job.title }} at {{ job.company }} - ARTISAN{% endblock %}
 
@@ -18,7 +18,7 @@
             <!-- Main Content -->
             <div class="lg:col-span-2 space-y-8">
                 <!-- Job Header Card -->
-                <section class="bg-white rounded-2xl p-8 border border-border">
+                <section class="bg-white rounded-2xl p-8 border border-artisan-border">
                     <div class="flex items-start gap-6 mb-8">
                         <div class="w-20 h-20 bg-gradient-to-br from-peach to-terracotta/20 rounded-2xl flex items-center justify-center text-terracotta font-bold text-2xl flex-shrink-0">
                             {{ job.company|slice:":2"|upper }}
@@ -66,7 +66,7 @@
                     </div>
 
                     <!-- Job Description -->
-                    <div class="prose prose-charcoal max-w-none">
+                    <div class="max-w-none">
                         <h2 class="text-xl font-heading font-normal text-charcoal mb-4">About This Role</h2>
                         <div class="text-soft-grey leading-relaxed whitespace-pre-line">
                             {{ job.description }}
@@ -76,11 +76,11 @@
 
                 <!-- Similar Jobs -->
                 {% if similar_jobs %}
-                <section class="bg-white rounded-2xl p-8 border border-border">
+                <section class="bg-white rounded-2xl p-8 border border-artisan-border">
                     <h2 class="text-2xl font-heading font-normal text-charcoal mb-6">Similar Jobs</h2>
                     <div class="grid sm:grid-cols-2 gap-4">
                         {% for similar in similar_jobs %}
-                        <a href="{% url 'job_detail' similar.id %}" class="p-6 border border-border rounded-xl hover:border-terracotta hover:shadow-lg transition-all group bg-white">
+                        <a href="{% url 'job_detail' similar.id %}" class="p-6 border border-artisan-border rounded-xl hover:border-terracotta hover:shadow-lg transition-all group bg-white">
                             <h3 class="font-heading font-medium text-charcoal group-hover:text-terracotta transition-colors mb-2">{{ similar.title }}</h3>
                             <p class="text-sm text-soft-grey mb-2">{{ similar.company }}</p>
                             <div class="flex items-center gap-3 text-xs text-soft-grey">
@@ -181,10 +181,10 @@
                 </div>
 
                 <!-- Share -->
-                <div class="bg-white rounded-2xl p-6 border border-border mt-6">
+                <div class="bg-white rounded-2xl p-6 border border-artisan-border mt-6">
                     <h3 class="font-heading font-medium text-charcoal mb-4">Share this job</h3>
                     <div class="flex gap-3">
-                        <button onclick="copyLink()" class="flex-1 flex items-center justify-center gap-2 py-3 border border-border rounded-xl hover:bg-peach/50 transition-colors text-sm font-medium text-soft-grey">
+                        <button onclick="copyLink()" class="flex-1 flex items-center justify-center gap-2 py-3 border border-artisan-border rounded-xl hover:bg-peach/50 transition-colors text-sm font-medium text-soft-grey">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                             </svg>
@@ -197,6 +197,9 @@
     </div>
 </div>
 
+{% endblock %}
+
+{% block extra_scripts %}
 <script>
     function copyLink() {
         navigator.clipboard.writeText(window.location.href);

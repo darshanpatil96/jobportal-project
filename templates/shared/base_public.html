@@ -1,0 +1,13 @@
+{% extends "shared/base.html" %}
+
+{% block body %}
+<div class="min-h-screen bg-ivory">
+    {% block navbar %}{% include "shared/includes/navbar.html" %}{% endblock %}
+
+    <main class="pt-20">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}{% include "shared/includes/footer.html" %}{% endblock %}
+</div>
+{% endblock %}

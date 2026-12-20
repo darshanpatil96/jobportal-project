@@ -133,9 +133,11 @@
                                 <div class="flex items-center gap-4">
                                     <span class="px-3 py-1 text-xs font-medium rounded-full
                                         {% if app.status == 'Applied' %}bg-blue-50 text-blue-600
-                                        {% elif app.status == 'Under Review' %}bg-yellow-50 text-yellow-600
-                                        {% elif app.status == 'Shortlisted' %}bg-purple-50 text-purple-600
-                                        {% elif app.status == 'Interview' %}bg-orange-50 text-orange-600
+                                        {% elif app.status == 'Screening' %}bg-yellow-50 text-yellow-600
+                                        {% elif app.status == 'Technical Round' %}bg-purple-50 text-purple-600
+                                        {% elif app.status == 'HR Round' %}bg-orange-50 text-orange-600
+                                        {% elif app.status == 'Final Review' %}bg-green-50 text-green-600
+                                        {% elif app.status == 'Offer Sent' %}bg-purple-50 text-purple-600
                                         {% elif app.status == 'Hired' %}bg-green-50 text-green-600
                                         {% elif app.status == 'Rejected' %}bg-red-50 text-red-600
                                         {% else %}bg-gray-50 text-gray-600{% endif %}">
@@ -218,3 +220,4 @@
     </div>
 </div>
 {% endblock %}
+

@@ -89,9 +89,12 @@
         .fade-in-up { animation: fadeInUp 0.7s ease forwards; }
     </style>
     {% block extra_head %}{% endblock %}
+    {% block extra_css %}{% endblock %}
 </head>
 <body class="antialiased selection:bg-peach selection:text-charcoal">
-    {% block body %}{% endblock %}
+    {% block body %}
+    {% block content %}{% endblock %}
+    {% endblock %}
 
     {% block extra_scripts %}{% endblock %}
 </body>

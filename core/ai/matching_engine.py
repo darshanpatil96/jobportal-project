@@ -109,21 +109,25 @@ class MatchingEngineService:
         desc_lower = description.lower()
         found = [s for s in explicit if s]
         for skill in SKILL_KEYWORDS:
-            if skill in desc_lower:
+            # Use word-boundary matching so short keywords like "go" do not
+            # falsely match inside longer words such as "django".
+            if re.search(rf"\b{re.escape(skill)}\b", desc_lower):
                 label = skill.title() if len(skill) > 3 else skill.upper()
                 if label not in found:
                     found.append(label)
-        if category and category.lower() not in [f.lower() for f in found]:
-            found.append(category)
+        # The job category is not a skill requirement; keep it out of the
+        # skill list so it never appears in matched/missing skills.
         return found[:25]
 
     def _skill_match_score(
         self, job_skill: str, resume_skills: list[str], description: str
     ) -> float:
         js = job_skill.lower()
-        if any(js in rs or rs in js for rs in resume_skills):
+        # Whole-word/exact match only — short keywords like "go" must not match
+        # inside longer words such as "django".
+        if js in set(resume_skills) or any(js in rs.split() for rs in resume_skills):
             return 92.0
-        if js in description.lower():
+        if re.search(rf"\b{re.escape(js)}\b", description.lower()):
             return 35.0
         return 15.0
 

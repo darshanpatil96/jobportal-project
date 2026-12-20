@@ -73,12 +73,12 @@
         </div>
     </div>
 
-    <div class="border-t border-border pt-6">
+    <div class="border-t border-artisan-border pt-6">
         <label class="block text-sm font-bold text-charcoal mb-4 ml-1">Joining as:</label>
         <div class="grid grid-cols-2 gap-4">
             {% for value, label in form.role.field.choices %}
             <label class="relative flex flex-col p-4 border rounded-2xl cursor-pointer transition-all {% if form.role.value == value %}bg-terracotta/10 border-terracotta ring-2 ring-terracotta{% else %}bg-white border-artisan-border hover:bg-ivory{% endif %}">
-                <input type="radio" name="role" value="{{ value }}" {% if form.role.value == value %}checked{% endif %} class="absolute top-4 right-4 h-4 w-4 text-terracotta border-artisan-border focus:ring-terracotta-500" />
+                <input type="radio" name="role" value="{{ value }}" {% if form.role.value == value %}checked{% endif %} class="absolute top-4 right-4 h-4 w-4 text-terracotta border-artisan-border focus:ring-terracotta" />
                 <span class="block text-sm font-bold text-charcoal mb-1">{{ label }}</span>
                 <span class="block text-xs text-soft-grey">{% if value == 'jobseeker' %}I want to find my dream job.{% else %}I want to hire top talent.{% endif %}</span>
             </label>

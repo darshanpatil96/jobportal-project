@@ -138,6 +138,14 @@ def apply_job(request, job_id):
     job = get_object_or_404(Job, id=job_id)
     profile = getattr(request.user, "userprofile", None)
 
+    # Reject applications to jobs that are not open for applications.
+    if job.status != "Open":
+        messages.error(
+            request,
+            "This job is not currently accepting applications (status: " + str(job.status) + ").",
+        )
+        return redirect("job_detail", job_id=job.id)
+
     # Prevent employers from applying to jobs
     if profile and profile.role == "employer":
         messages.error(
